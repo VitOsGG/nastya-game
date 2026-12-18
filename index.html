@@ -108,7 +108,7 @@
   <!-- Главное меню -->
   <div id="screen-menu" class="screen hidden">
     <div class="card">
-      <div class="emoji-big">⛄</div>
+      <canvas id="menu-nastya" style="width:140px;height:150px;display:block;margin:0 auto;"></canvas>
       <h1>Настя и новогодние монетки</h1>
       <p class="sub">Бегай, выбивай монетки из стоматологов-обманщиков и убегай от бабок-контролёрш с завода!</p>
       <button class="btn" id="menu-play">Играть ▶</button><br>
@@ -237,7 +237,18 @@ function showScreen(name){
   const g = $('game-wrap');
   if(name === 'game'){ g.classList.remove('hidden'); }
   else{ g.classList.add('hidden'); $('screen-'+name).classList.remove('hidden'); }
+  if(name === 'menu') drawMenuNastya();
   refreshCoinLabels();
+}
+
+function drawMenuNastya(){
+  const mc = $('menu-nastya'); if(!mc) return;
+  const d = window.devicePixelRatio || 1;
+  mc.width = 140*d; mc.height = 150*d;
+  const c = mc.getContext('2d');
+  c.setTransform(d,0,0,d,0,0);
+  c.clearRect(0,0,140,150);
+  drawNastya(c, 70, 85, 52, coatById(save.equippedCoat), 1.2, 1);
 }
 
 /* ====================== Аудио ====================== */
@@ -331,6 +342,11 @@ function drawNastya(ctx,x,y,r,coat,phase,dir){
   // рукава + варежки
   ctx.fillStyle = coat.main; rr(ctx,-23,-4,8,15,4); rr(ctx,15,-4,8,15,4);
   ctx.fillStyle = coat.trim; circ(ctx,-19,9,4.5); circ(ctx,19,9,4.5);
+  // сумочка на правой руке
+  ctx.fillStyle = '#b07a3f'; rr(ctx,15,11,11,9,3);
+  ctx.strokeStyle = '#b07a3f'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(20.5,11,4.5,Math.PI,Math.PI*2); ctx.stroke();
+  ctx.fillStyle = '#e8c98a'; circ(ctx,20.5,14.5,1.1);
   // голова
   ctx.fillStyle = '#f6cfb0'; circ(ctx,0,-17,11);
   // русые средние волосы
@@ -366,29 +382,23 @@ function drawGrandma(ctx,x,y,r,phase,frozen){
   const bob = Math.sin(phase)*0.9;
   // ноги
   ctx.fillStyle = '#5a4a3a'; rr(ctx,-7,16,5,8,2); rr(ctx,2,16,5,8,2);
-  // белый халат контролёрши
+  // белый халат
   ctx.fillStyle = frozen ? '#bfe6ff' : '#f3f5f8'; rr(ctx,-15,-4,30,22,8);
+  // коричневая жилетка поверх халата
+  ctx.fillStyle = frozen ? '#b7a08a' : '#8a5a3b'; rr(ctx,-13,-4,26,15,6);
+  ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,-3); ctx.lineTo(0,11); ctx.stroke();
   // бейдж-пропуск с завода
   ctx.fillStyle = '#e8b23a'; rr(ctx,-3,-2,6,6,1);
-  ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0,-3); ctx.lineTo(0,17); ctx.stroke();
-  // руки с кулачками
+  // руки в белом халате + кулачки
   ctx.fillStyle = frozen ? '#bfe6ff' : '#f3f5f8'; rr(ctx,-20,2,8,10,3); rr(ctx,12,2,8,10,3);
-  ctx.fillStyle = '#e08a9a'; circ(ctx,-16,11,3.5); circ(ctx,16,11,3.5);
-  // голова
+  ctx.fillStyle = '#f2c8a8'; circ(ctx,-16,11,3.5); circ(ctx,16,11,3.5);
+  // голова (обычный тон лица)
   ctx.fillStyle = '#f2c8a8'; circ(ctx,0,-13,9.5);
-  // седые волосы на висках
+  // седые волосы + пучок
   ctx.fillStyle = '#c9c9cf';
-  ctx.beginPath(); ctx.arc(0,-15,9.8,Math.PI*1.05,Math.PI*1.95); ctx.fill();
-  // яркий платок с узелком
-  ctx.fillStyle = frozen ? '#8fb8d8' : '#e05252';
-  ctx.beginPath();
-  ctx.moveTo(-10,-18); ctx.lineTo(0,-26); ctx.lineTo(10,-18);
-  ctx.quadraticCurveTo(10,-12,7,-8);
-  ctx.lineTo(-7,-8);
-  ctx.quadraticCurveTo(-10,-12,-10,-18);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle = frozen ? '#8fb8d8' : '#e05252'; circ(ctx,0,-7,2.5);
+  ctx.beginPath(); ctx.arc(0,-15,9.8,Math.PI*0.95,Math.PI*2.05); ctx.fill();
+  circ(ctx,0,-24,4);
   // очки
   ctx.strokeStyle = '#444'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(-3.5,-14,2.8,0,Math.PI*2); ctx.stroke();
