@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Настя и новогодние монетки 🎄</title>
+<style>
+  :root{
+    --snow:#eaf3fb;
+    --night1:#0f2440;
+    --night2:#1c3a63;
+    --night3:#2c5a8f;
+    --gold:#f6c445;
+    --red:#d23b3b;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; height:100%; overflow:hidden;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    color:#fff; background:linear-gradient(180deg,var(--night1),var(--night2) 55%,var(--night3));
+    -webkit-user-select:none; user-select:none; touch-action:none; }
+  .screen{ position:fixed; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    padding:24px; z-index:10; }
+  .hidden{ display:none !important; }
+
+  /* Декоративный снег на экранах-меню */
+  .snow-flake{ position:absolute; top:-8%; color:rgba(255,255,255,.85); font-size:18px;
+    animation:fall linear infinite; pointer-events:none; }
+  @keyframes fall{ to{ transform:translateY(115vh) rotate(360deg); } }
+
+  .card{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
+    border-radius:22px; padding:28px 26px; max-width:460px; width:100%;
+    box-shadow:0 14px 50px rgba(0,0,0,.35); backdrop-filter:blur(8px); }
+  h1{ margin:0 0 6px; font-size:30px; letter-spacing:.5px; }
+  .sub{ margin:0 0 18px; color:#cfe3f7; font-size:15px; }
+  .btn{ display:inline-block; cursor:pointer; border:none; border-radius:14px;
+    background:linear-gradient(180deg,#ff7a7a,#d23b3b); color:#fff; font-size:17px;
+    font-weight:600; padding:14px 22px; margin:7px 4px; min-width:200px;
+    box-shadow:0 6px 16px rgba(0,0,0,.3); transition:transform .08s ease; }
+  .btn:active{ transform:scale(.96); }
+  .btn.alt{ background:linear-gradient(180deg,#5fa8ff,#2c5a8f); }
+  .btn.gold{ background:linear-gradient(180deg,#ffd36e,#e0a52e); color:#4a3200; }
+  .btn.small{ min-width:0; padding:9px 14px; font-size:14px; }
+  .btn:disabled{ opacity:.45; cursor:default; }
+
+  input[type=password]{ width:100%; max-width:320px; font-size:22px; letter-spacing:6px;
+    text-align:center; padding:14px; border-radius:14px; border:2px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.12); color:#fff; outline:none; }
+  input[type=password]:focus{ border-color:var(--gold); }
+  .err{ color:#ffb3b3; min-height:20px; font-size:14px; margin:8px 0 2px; }
+  .emoji-big{ font-size:56px; line-height:1; }
+
+  /* HUD */
+  #game-wrap{ position:fixed; inset:0; z-index:5; }
+  #game{ display:block; }
+  #hud{ position:absolute; top:0; left:0; right:0; display:flex; align-items:center;
+    gap:10px; padding:10px 12px; pointer-events:none; flex-wrap:wrap; }
+  .pill{ background:rgba(10,25,45,.55); border:1px solid rgba(255,255,255,.2);
+    border-radius:999px; padding:6px 12px; font-size:15px; font-weight:600;
+    display:flex; align-items:center; gap:6px; backdrop-filter:blur(4px); }
+  #hud-lives{ color:#ff8b8b; letter-spacing:1px; }
+  #hud .spacer{ flex:1; }
+  #btn-quit{ pointer-events:auto; background:rgba(10,25,45,.55); border:1px solid rgba(255,255,255,.2);
+    color:#fff; border-radius:999px; width:40px; height:40px; font-size:18px; cursor:pointer; }
+  #btn-quit:active{ transform:scale(.92); }
+  #btn-vitya{ pointer-events:auto; background:rgba(10,25,45,.55); border:1px solid rgba(255,255,255,.2);
+    color:#ffd36e; border-radius:999px; padding:8px 14px; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  #btn-vitya.ready{ background:linear-gradient(180deg,#ffd36e,#e0a52e); color:#4a3200; }
+  #btn-vitya:disabled{ opacity:.45; cursor:default; }
+  #btn-vitya:active:not(:disabled){ transform:scale(.94); }
+
+  /* Магазин */
+  #store .card{ max-width:520px; max-height:92vh; overflow:auto; text-align:left; }
+  .shop-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .shop-head b{ font-size:18px; }
+  .shop-sec{ margin:16px 0 4px; font-size:15px; color:#ffe6ad; letter-spacing:.5px; }
+  .shop-row{ display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:9px 12px; margin:7px 0; }
+  .shop-row .ic{ font-size:26px; width:34px; text-align:center; }
+  .shop-row .nm{ flex:1; font-size:15px; }
+  .shop-row .nm small{ display:block; color:#bcd4ee; font-size:12px; }
+  .shop-row .pr{ font-size:13px; color:#ffd36e; font-weight:700; white-space:nowrap; }
+  .coat-dot{ display:inline-block; width:18px; height:18px; border-radius:50%;
+    border:2px solid rgba(255,255,255,.7); }
+  #store-total{ color:#ffd36e; font-size:17px; font-weight:800; }
+
+  #confetti{ position:fixed; inset:0; pointer-events:none; z-index:50; }
+
+  #gameover .big{ font-size:44px; margin:4px 0; }
+  .stat{ font-size:17px; margin:3px 0; color:#dcebfa; }
+  .stat b{ color:#ffd36e; }
+</style>
+</head>
+<body>
+
+  <!-- Экран пароля -->
+  <div id="screen-password" class="screen">
+    <div class="card">
+      <div class="emoji-big">🎄</div>
+      <h1>С Новым годом, Настя!</h1>
+      <p class="sub">Это маленький подарок для тебя. Введи пароль, чтобы войти ❄️</p>
+      <input id="pass-input" type="password" inputmode="text" autocomplete="off" placeholder="••••">
+      <div class="err" id="pass-err"></div>
+      <button class="btn" id="pass-btn">Открыть подарок 🎁</button>
+    </div>
+  </div>
+
+  <!-- Главное меню -->
+  <div id="screen-menu" class="screen hidden">
+    <div class="card">
+      <div class="emoji-big">⛄</div>
+      <h1>Настя и новогодние монетки</h1>
+      <p class="sub">Бегай, выбивай монетки из стоматологов-обманщиков и убегай от бабок-контролёрш с завода!</p>
+      <button class="btn" id="menu-play">Играть ▶</button><br>
+      <button class="btn alt" id="menu-store">Гардероб 👗</button><br>
+      <button class="btn gold" id="menu-help">Как играть ❓</button>
+      <p class="sub" style="margin-top:16px;">Монетки: <b id="menu-coins" style="color:#ffd36e;">0</b> 🪙</p>
+    </div>
+  </div>
+
+  <!-- Как играть -->
+  <div id="screen-help" class="screen hidden">
+    <div class="card">
+      <h1>Как играть ❓</h1>
+      <div style="text-align:left; font-size:15px; line-height:1.55;">
+        <p>🕹️ <b>Управление:</b> на телефоне — веди пальцем по экрану (появится джойстик), на компьютере — WASD или стрелки.</p>
+        <p>🦷 <b>Стоматологи-обманщики</b> — налетай на них, из них выпадают монетки. Подбирай монетки!</p>
+        <p>👵 <b>Бабки-контролёрши с завода</b> — гонятся за тобой. Касание отнимает жизнь (всего 3 ❤️).</p>
+        <p>❄️ <b>Снежинки-бонусы:</b> <span style="color:#3ec6e8">скорость</span>, <span style="color:#5a7de8">щит</span>, <span style="color:#e86ad1">магнит</span>, <span style="color:#7fd4ff">заморозка</span>.</p>
+        <p>🙏 <b>Помощь от Вити</b> — кнопка появится через минуту игры: нажми, и все бабки замрут на 5 секунд. Затем снова через минуту.</p>
+        <p>👗 <b>Магазин:</b> на заработанные монетки купи себе шубы, айфоны и зубные импланты.</p>
+        <p>💰 Монетки сохраняются между забегами!</p>
+      </div>
+      <button class="btn alt" id="help-back">Назад</button>
+    </div>
+  </div>
+
+  <!-- Магазин / гардероб -->
+  <div id="screen-store" class="screen hidden">
+    <div class="card">
+      <div class="shop-head">
+        <b>Гардероб 👗</b>
+        <span>Монетки: <span id="store-total">0</span> 🪙</span>
+      </div>
+      <div class="shop-sec">Шубы</div>
+      <div id="coats-list"></div>
+      <div class="shop-sec">Айфоны</div>
+      <div id="phones-list"></div>
+      <div class="shop-sec">Зубные импланты</div>
+      <div id="implants-list"></div>
+      <button class="btn alt" id="store-back" style="margin-top:10px;">Назад</button>
+    </div>
+  </div>
+
+  <!-- Проигрыш -->
+  <div id="screen-gameover" class="screen hidden">
+    <div class="card">
+      <div class="emoji-big">😴</div>
+      <div class="big">Забег окончен!</div>
+      <p class="stat">Собрано за забег: <b id="go-run">0</b> 🪙</p>
+      <p class="stat">Всего монеток: <b id="go-total">0</b> 🪙</p>
+      <p class="stat">Рекорд: <b id="go-best">0</b> 🪙</p>
+      <button class="btn" id="go-retry">Ещё раз ▶</button><br>
+      <button class="btn gold" id="go-store">В магазин 👗</button><br>
+      <button class="btn alt" id="go-menu">В меню</button>
+    </div>
+  </div>
+
+  <!-- Игра -->
+  <div id="game-wrap" class="hidden">
+    <canvas id="game"></canvas>
+    <div id="hud">
+      <div class="pill" id="hud-lives">❤️❤️❤️</div>
+      <div class="pill">🪙 <span id="hud-run">0</span></div>
+      <div class="pill">Всего: <span id="hud-total">0</span></div>
+      <div class="pill">⏱ <span id="hud-time">0</span>с</div>
+      <button id="btn-vitya" title="Помощь от Вити">🙏 60с</button>
+      <div class="spacer"></div>
+      <button id="btn-quit" title="В меню">≡</button>
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+<script>
+'use strict';
+
+/* ====================== Настройки ====================== */
+const PASSWORD = '6969';              // <-- пароль для входа, меняется здесь
+const SAVE_KEY = 'nastya_newyear_save_v1';
+const WORLD = { w: 2200, h: 1600 };
+
+/* ====================== Данные магазина ====================== */
+const COATS = [
+  { id:'cream', name:'Кремовая классика', main:'#e9d6b8', trim:'#f7ead6', price:0 },
+  { id:'snow',  name:'Снежная',          main:'#f5f5f7', trim:'#ffffff', price:120 },
+  { id:'pink',  name:'Розовая мечта',    main:'#f4a7c0', trim:'#fbd3e0', price:260 },
+  { id:'red',   name:'Красная праздничная', main:'#d23b3b', trim:'#f4b8b8', price:450 },
+  { id:'green', name:'Изумрудная',       main:'#2f9e77', trim:'#bfe8d6', price:700 },
+  { id:'gold',  name:'Золотая роскошь',  main:'#e0b23a', trim:'#f7e4a8', price:1000 },
+];
+const PHONES = [
+  { id:'p12', name:'Айфон 12', price:80, ic:'📱' },
+  { id:'p13', name:'Айфон 13 Pro', price:200, ic:'📱' },
+  { id:'p14', name:'Айфон 14 Pro Max', price:400, ic:'📱' },
+  { id:'p15', name:'Айфон 15 Pro Max', price:800, ic:'📱' },
+];
+const IMPLANTS = [
+  { id:'i1', name:'Стандартный имплант', price:60, ic:'🦷' },
+  { id:'i2', name:'Серебряный имплант', price:180, ic:'🦷' },
+  { id:'i3', name:'Золотой зуб', price:500, ic:'🦷' },
+  { id:'i4', name:'Бриллиантовый имплант', price:900, ic:'🦷' },
+];
+
+/* ====================== Сохранение ====================== */
+function defaultSave(){
+  return { coins:0, ownedCoats:['cream'], ownedPhones:[], ownedImplants:[],
+           equippedCoat:'cream', best:0 };
+}
+let save = defaultSave();
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){ const p = JSON.parse(raw); save = Object.assign(defaultSave(), p); }
+  }catch(e){}
+}
+function persist(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
+}
+function coatById(id){ return COATS.find(c=>c.id===id) || COATS[0]; }
+
+/* ====================== DOM ====================== */
+const $ = id => document.getElementById(id);
+const screens = ['password','menu','help','store','gameover'];
+function showScreen(name){
+  screens.forEach(s => $('screen-'+s).classList.add('hidden'));
+  const g = $('game-wrap');
+  if(name === 'game'){ g.classList.remove('hidden'); }
+  else{ g.classList.add('hidden'); $('screen-'+name).classList.remove('hidden'); }
+  refreshCoinLabels();
+}
+
+/* ====================== Аудио ====================== */
+let actx = null;
+function ensureAudio(){
+  if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+}
+function tone(freq, dur, type='sine', vol=0.18, when=0){
+  if(!actx) return;
+  const t = actx.currentTime + when;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t+dur);
+}
+const sfx = {
+  coin(){ tone(900,.07,'square',.10); tone(1350,.09,'square',.08,.06); },
+  hit(){ tone(200,.12,'triangle',.22); },
+  hurt(){ tone(140,.35,'sawtooth',.20); tone(90,.4,'sawtooth',.14,.05); },
+  power(){ tone(660,.08,'triangle',.15); tone(880,.08,'triangle',.15,.07); tone(1100,.14,'triangle',.15,.14); },
+  buy(){ tone(523,.09,'triangle',.16); tone(659,.09,'triangle',.16,.08); tone(784,.18,'triangle',.16,.16); },
+  over(){ tone(340,.3,'triangle',.18); tone(240,.5,'triangle',.16,.25); },
+  bonus(){ tone(780,.07,'square',.12); tone(1040,.07,'square',.12,.07); tone(1560,.12,'square',.12,.14); },
+};
+
+/* ====================== Конфетти ====================== */
+const confettiC = $('confetti'), cctx = confettiC.getContext('2d');
+let confetti = [];
+function resizeConfetti(){
+  const dpr = window.devicePixelRatio||1;
+  confettiC.width = innerWidth*dpr; confettiC.height = innerHeight*dpr;
+  confettiC.style.width = innerWidth+'px'; confettiC.style.height = innerHeight+'px';
+}
+function spawnConfetti(){
+  const cols = ['#ffd36e','#ff7a7a','#7fd4ff','#b9f7c8','#e86ad1','#ffffff'];
+  for(let i=0;i<160;i++){
+    confetti.push({
+      x: Math.random()*innerWidth, y: -20 - Math.random()*innerHeight*0.3,
+      vx:(Math.random()-0.5)*2.2, vy:2+Math.random()*3,
+      s:4+Math.random()*6, c:cols[i%cols.length],
+      rot:Math.random()*Math.PI*2, vr:(Math.random()-0.5)*0.3, shape:Math.random()<0.5?0:1,
+    });
+  }
+}
+function stepConfetti(dt){
+  for(let i=confetti.length-1;i>=0;i--){
+    const p = confetti[i];
+    p.x += p.vx*60*dt; p.y += p.vy*60*dt; p.rot += p.vr;
+    p.vy += 0.03*60*dt;
+    if(p.y > innerHeight+30) confetti.splice(i,1);
+  }
+  cctx.setTransform(confettiC.width/innerWidth,0,0,confettiC.height/innerHeight,0,0);
+  cctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of confetti){
+    cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot); cctx.fillStyle=p.c;
+    if(p.shape===0) cctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6);
+    else { cctx.beginPath(); cctx.arc(0,0,p.s/2,0,Math.PI*2); cctx.fill(); }
+    cctx.restore();
+  }
+}
+
+/* ====================== Спрайты (рисование) ====================== */
+function rr(ctx,x,y,w,h,r){ ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); ctx.fill(); }
+function circ(ctx,x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+function tooth(ctx,x,y,s){
+  ctx.save(); ctx.translate(x,y); ctx.fillStyle='#ffffff'; ctx.strokeStyle='#dfe6ee'; ctx.lineWidth=0.8;
+  ctx.beginPath();
+  ctx.moveTo(-s,-s*0.2);
+  ctx.quadraticCurveTo(-s*1.1,-s*1.3,-s*0.5,-s*1.4);
+  ctx.quadraticCurveTo(0,-s*0.6,s*0.5,-s*1.4);
+  ctx.quadraticCurveTo(s*1.1,-s*1.3,s,-s*0.2);
+  ctx.quadraticCurveTo(s*0.6,s*0.7,s*0.4,s);
+  ctx.quadraticCurveTo(0,s*0.7,-s*0.4,s);
+  ctx.quadraticCurveTo(-s*0.6,s*0.7,-s,-s*0.2);
+  ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+
+function drawNastya(ctx,x,y,r,coat,phase,dir){
+  const k = r/30; ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+  const bob = Math.sin(phase)*1.1;
+  // сапожки
+  ctx.fillStyle = '#3a2a1a'; rr(ctx,-8,16+bob*0.4,6,9,2); rr(ctx,2,16+bob*0.4,6,9,2);
+  // тело — пушистая шуба
+  ctx.fillStyle = coat.main; rr(ctx,-16,-8,32,26,10);
+  ctx.fillStyle = coat.trim; for(let x=-14;x<=14;x+=7) circ(ctx,x,16,6); // пушистый низ
+  ctx.fillStyle = coat.trim; for(let x=-12;x<=12;x+=6) circ(ctx,x,-7,5); // воротник
+  // рукава + варежки
+  ctx.fillStyle = coat.main; rr(ctx,-23,-4,8,15,4); rr(ctx,15,-4,8,15,4);
+  ctx.fillStyle = coat.trim; circ(ctx,-19,9,4.5); circ(ctx,19,9,4.5);
+  // голова
+  ctx.fillStyle = '#f6cfb0'; circ(ctx,0,-17,11);
+  // русые средние волосы
+  ctx.fillStyle = '#a06a3c';
+  ctx.beginPath();
+  ctx.arc(0,-18,11.8, Math.PI, Math.PI*2);
+  ctx.quadraticCurveTo(12.5,-14,12.5,-7);
+  ctx.quadraticCurveTo(12.5,-4,8,-4.5);
+  ctx.quadraticCurveTo(7,-12,0,-13.5);
+  ctx.quadraticCurveTo(-7,-12,-8,-4.5);
+  ctx.quadraticCurveTo(-12.5,-4,-12.5,-7);
+  ctx.quadraticCurveTo(-12.5,-14,0,-18);
+  ctx.closePath(); ctx.fill();
+  // глаза, улыбка, румянец
+  ctx.fillStyle = '#2b1c12'; circ(ctx,-4,-15,1.7); circ(ctx,4,-15,1.7);
+  ctx.strokeStyle = '#c07a5a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(0,-12.5,2.5,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,150,150,.5)'; circ(ctx,-7,-11.5,2); circ(ctx,7,-11.5,2);
+  // серьги
+  ctx.fillStyle = '#e8b23a'; circ(ctx,-12,-10,1.8); circ(ctx,12,-10,1.8);
+  // ожерелье
+  ctx.fillStyle = '#e8b23a'; for(let x=-6;x<=6;x+=3) circ(ctx,x,-6.5,1.2);
+  // новогодняя шапочка
+  ctx.fillStyle = '#d23b3b';
+  ctx.beginPath(); ctx.moveTo(-9,-24); ctx.quadraticCurveTo(0,-38,10,-23.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; circ(ctx,-9,-23.5,4); circ(ctx,9.5,-25.5,3.5);
+  ctx.fillStyle = '#fff'; rr(ctx,-11.5,-25.5,14,5,2);
+  ctx.restore();
+}
+
+function drawGrandma(ctx,x,y,r,phase,frozen){
+  const k = r/26; ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+  const bob = Math.sin(phase)*0.9;
+  // ноги
+  ctx.fillStyle = '#5a4a3a'; rr(ctx,-7,16,5,8,2); rr(ctx,2,16,5,8,2);
+  // белый халат контролёрши
+  ctx.fillStyle = frozen ? '#bfe6ff' : '#f3f5f8'; rr(ctx,-15,-4,30,22,8);
+  // бейдж-пропуск с завода
+  ctx.fillStyle = '#e8b23a'; rr(ctx,-3,-2,6,6,1);
+  ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,-3); ctx.lineTo(0,17); ctx.stroke();
+  // руки с кулачками
+  ctx.fillStyle = frozen ? '#bfe6ff' : '#f3f5f8'; rr(ctx,-20,2,8,10,3); rr(ctx,12,2,8,10,3);
+  ctx.fillStyle = '#e08a9a'; circ(ctx,-16,11,3.5); circ(ctx,16,11,3.5);
+  // голова
+  ctx.fillStyle = '#f2c8a8'; circ(ctx,0,-13,9.5);
+  // седые волосы на висках
+  ctx.fillStyle = '#c9c9cf';
+  ctx.beginPath(); ctx.arc(0,-15,9.8,Math.PI*1.05,Math.PI*1.95); ctx.fill();
+  // яркий платок с узелком
+  ctx.fillStyle = frozen ? '#8fb8d8' : '#e05252';
+  ctx.beginPath();
+  ctx.moveTo(-10,-18); ctx.lineTo(0,-26); ctx.lineTo(10,-18);
+  ctx.quadraticCurveTo(10,-12,7,-8);
+  ctx.lineTo(-7,-8);
+  ctx.quadraticCurveTo(-10,-12,-10,-18);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = frozen ? '#8fb8d8' : '#e05252'; circ(ctx,0,-7,2.5);
+  // очки
+  ctx.strokeStyle = '#444'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(-3.5,-14,2.8,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(3.5,-14,2.8,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-0.7,-14); ctx.lineTo(0.7,-14); ctx.stroke();
+  // сердитые глаза и брови
+  ctx.fillStyle = '#2b1c12'; circ(ctx,-3.5,-14,1); circ(ctx,3.5,-14,1);
+  ctx.strokeStyle = '#5a5a5a'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(-6,-17.5); ctx.lineTo(-2,-16.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(6,-17.5); ctx.lineTo(2,-16.5); ctx.stroke();
+  // поджатый рот
+  ctx.strokeStyle = '#c07a5a'; ctx.beginPath(); ctx.arc(0,-10.5,1.8,0.2*Math.PI,0.8*Math.PI); ctx.stroke();
+  ctx.restore();
+}
+
+function drawDentist(ctx,x,y,r,phase,dazed){
+  const k = r/26; ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+  const bob = Math.sin(phase)*0.7;
+  // ноги
+  ctx.fillStyle = '#5a4a3a'; rr(ctx,-7,16,5,8,2); rr(ctx,2,16,5,8,2);
+  // белый халат стоматолога
+  ctx.fillStyle = '#fbfdff'; rr(ctx,-15,-4,30,22,8);
+  ctx.fillStyle = '#b9c0ca'; circ(ctx,0,2,1.2); circ(ctx,0,6,1.2); circ(ctx,0,10,1.2);
+  tooth(ctx,0,7,4.5);
+  // руки в синих перчатках
+  ctx.fillStyle = '#fbfdff'; rr(ctx,-20,2,8,10,3); rr(ctx,12,2,8,10,3);
+  ctx.fillStyle = '#5aa8e0'; circ(ctx,-16,11,3.5); circ(ctx,16,11,3.5);
+  // голова
+  ctx.fillStyle = '#f2c8a8'; circ(ctx,0,-13,9.5);
+  ctx.fillStyle = '#6b4a2b';
+  ctx.beginPath(); ctx.arc(0,-14,9.8,Math.PI*1.05,Math.PI*1.95); ctx.fill();
+  // налобное зеркало + ободок
+  ctx.strokeStyle = '#8a939f'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(0,-13,9.5,Math.PI*1.05,Math.PI*1.95); ctx.stroke();
+  ctx.fillStyle = '#cfd6e0'; circ(ctx,0,-22,3.2);
+  ctx.fillStyle = '#e8eef5'; circ(ctx,-0.8,-22.8,1);
+  // синяя медицинская маска
+  ctx.fillStyle = '#5aa8e0'; rr(ctx,-6.5,-12.5,13,6.5,2);
+  ctx.strokeStyle = '#3b7cb8'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-6.5,-11); ctx.lineTo(-3,-14.5); ctx.moveTo(6.5,-11); ctx.lineTo(3,-14.5); ctx.stroke();
+  // глаза (или X, если оглушён)
+  if(dazed){
+    ctx.strokeStyle = '#2b1c12'; ctx.lineWidth = 1;
+    for(const ex of [-3.5,3.5]){ ctx.beginPath();
+      ctx.moveTo(ex-1.5,-16); ctx.lineTo(ex+1.5,-13);
+      ctx.moveTo(ex+1.5,-16); ctx.lineTo(ex-1.5,-13); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = '#2b1c12'; circ(ctx,-3.5,-14.5,1.3); circ(ctx,3.5,-14.5,1.3);
+  }
+  ctx.restore();
+}
+
+function drawCoin(ctx,x,y,r,t){
+  ctx.save(); ctx.translate(x,y);
+  const s = 0.85 + 0.15*Math.sin(t*6 + x*0.1);
+  ctx.scale(s,s);
+  ctx.fillStyle = '#f6c445'; circ(ctx,0,0,r);
+  ctx.fillStyle = '#e0a52e'; circ(ctx,0,0,r*0.7);
+  ctx.fillStyle = '#8a5a00'; ctx.font = 'bold '+Math.round(r*1.15)+'px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('₽',0,1);
+  ctx.fillStyle = 'rgba(255,255,255,.75)';
+  ctx.beginPath(); ctx.arc(-r*0.32,-r*0.32,r*0.18,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+const POWER_COLORS = { speed:'#3ec6e8', shield:'#5a7de8', magnet:'#e86ad1', freeze:'#7fd4ff' };
+const POWER_NAMES = { speed:'Скорость ⚡', shield:'Щит 🛡️', magnet:'Магнит 🧲', freeze:'Заморозка 🧊' };
+function drawPowerup(ctx,x,y,r,type,t){
+  const c = POWER_COLORS[type]; ctx.save(); ctx.translate(x,y); ctx.rotate(t*0.6);
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; circ(ctx,0,0,r); ctx.fill();
+  ctx.strokeStyle = c; ctx.lineWidth = 2;
+  for(let i=0;i<6;i++){ ctx.rotate(Math.PI/3);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-r*0.95); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-r*0.5); ctx.lineTo(r*0.26,-r*0.72);
+    ctx.moveTo(0,-r*0.5); ctx.lineTo(-r*0.26,-r*0.72); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ====================== Холст игры ====================== */
+const canvas = $('game'), gctx = canvas.getContext('2d');
+let dpr = 1;
+function resizeGame(){
+  dpr = window.devicePixelRatio||1;
+  canvas.width = innerWidth*dpr; canvas.height = innerHeight*dpr;
+  canvas.style.width = innerWidth+'px'; canvas.style.height = innerHeight+'px';
+}
+window.addEventListener('resize', ()=>{ resizeGame(); resizeConfetti(); });
+
+/* ====================== Ввод ====================== */
+const keys = {};
+window.addEventListener('keydown', e=>{ keys[e.code]=true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault(); });
+window.addEventListener('keyup', e=>{ keys[e.code]=false; });
+
+let joy = { active:false, ox:0, oy:0, dx:0, dy:0 };
+canvas.addEventListener('pointerdown', e=>{ ensureAudio(); joy.active=true; joy.ox=e.clientX; joy.oy=e.clientY; joy.dx=0; joy.dy=0; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e=>{ if(!joy.active) return;
+  let dx=e.clientX-joy.ox, dy=e.clientY-joy.oy;
+  const m=Math.hypot(dx,dy), max=56; if(m>max){ dx=dx/m*max; dy=dy/m*max; }
+  joy.dx=dx; joy.dy=dy; });
+function joyEnd(){ joy.active=false; joy.dx=0; joy.dy=0; }
+canvas.addEventListener('pointerup', joyEnd);
+canvas.addEventListener('pointercancel', joyEnd);
+
+/* ====================== Игровое состояние ====================== */
+let game = null;
+
+function rand(a,b){ return a + Math.random()*(b-a); }
+function makeGrandma(){
+  const side = Math.floor(Math.random()*4);
+  let x,y;
+  if(side===0){ x=rand(40,WORLD.w-40); y=40; }
+  else if(side===1){ x=rand(40,WORLD.w-40); y=WORLD.h-40; }
+  else if(side===2){ x=40; y=rand(40,WORLD.h-40); }
+  else { x=WORLD.w-40; y=rand(40,WORLD.h-40); }
+  return { x, y, r:22, phase:rand(0,6), speed: rand(120,150) };
+}
+function makeDentist(){
+  return { x:rand(80,WORLD.w-80), y:rand(80,WORLD.h-80), r:22, phase:rand(0,6),
+           vx:0, vy:0, daze:0, dirT:0 };
+}
+function makeCoin(x,y){
+  return { x, y, r:9, vx:rand(-140,140), vy:rand(-160,-40), phase:rand(0,6) };
+}
+function makePowerup(){
+  const types = ['speed','shield','magnet','freeze'];
+  return { x:rand(120,WORLD.w-120), y:rand(120,WORLD.h-120), r:16,
+           type:types[Math.floor(Math.random()*types.length)], phase:rand(0,6) };
+}
+
+function startGame(){
+  game = {
+    player:{ x:WORLD.w/2, y:WORLD.h/2, r:26, phase:0, dir:1 },
+    grandmas:[makeGrandma(), makeGrandma()],
+    dentists:[], coins:[], powerups:[], floats:[],
+    lives:3, runCoins:0, time:0, invuln:0, shake:0, combo:0, comboTimer:0,
+    grandTimer:20, powerTimer:9, vityaFreeze:0, cycle:0, snow:[],
+    effects:{ speed:0, shield:false, magnet:0, freeze:0 },
+    over:false,
+  };
+  for(let i=0;i<6;i++) game.dentists.push(makeDentist());
+  for(let i=0;i<160;i++) game.snow.push({ x:rand(0,WORLD.w), y:rand(0,WORLD.h), s:rand(1,3), v:rand(20,60) });
+  showScreen('game');
+}
+
+/* ====================== Обновление ====================== */
+function inputVec(){
+  let vx=0, vy=0;
+  if(keys['KeyW']||keys['ArrowUp']) vy-=1;
+  if(keys['KeyS']||keys['ArrowDown']) vy+=1;
+  if(keys['KeyA']||keys['ArrowLeft']) vx-=1;
+  if(keys['KeyD']||keys['ArrowRight']) vx+=1;
+  if(joy.active){ vx += joy.dx/56; vy += joy.dy/56; }
+  const m=Math.hypot(vx,vy);
+  if(m>1){ vx/=m; vy/=m; }
+  return { vx, vy, m:Math.min(1,m) };
+}
+
+function updateGame(dt){
+  if(!game || game.over) return;
+  const g = game, p = g.player;
+  g.time += dt;
+  if(g.invuln>0) g.invuln -= dt;
+  if(g.shake>0) g.shake -= dt;
+  if(g.comboTimer>0){ g.comboTimer -= dt; if(g.comboTimer<=0) g.combo = 0; }
+  for(const k in g.effects){ if(k==='shield') continue; if(g.effects[k]>0) g.effects[k]-=dt; }
+  g.effects.freeze = Math.max(0, g.effects.freeze);
+  if(g.vityaFreeze > 0){ g.vityaFreeze -= dt; } else { g.cycle += dt; }
+
+  // движение игрока
+  const iv = inputVec();
+  let spd = 270;
+  if(g.effects.speed>0) spd *= 1.6;
+  p.x += iv.vx*spd*dt; p.y += iv.vy*spd*dt;
+  p.x = Math.max(p.r, Math.min(WORLD.w-p.r, p.x));
+  p.y = Math.max(p.r, Math.min(WORLD.h-p.r, p.y));
+  if(Math.abs(iv.vx)>0.1) p.dir = Math.sign(iv.vx);
+  p.phase += dt*10*iv.m;
+  if(g.invuln>0){ p.phase += dt*8; }
+
+  // снег
+  for(const s of g.snow){ s.y += s.v*dt; if(s.y>WORLD.h){ s.y=-5; s.x=rand(0,WORLD.w); } }
+
+  // бабушки: медленно на старте, максимум за 55 секунд цикла (цикл сбрасывается после Вити)
+  const ramp = Math.min(1, g.cycle/55);
+  const gmaSpd = 85 + (195 - 85) * ramp;
+  const frozen = g.effects.freeze>0 || g.vityaFreeze>0;
+  for(const b of g.grandmas){
+    if(!frozen){
+      const dx=p.x-b.x, dy=p.y-b.y, d=Math.hypot(dx,dy)||1;
+      b.x += dx/d*gmaSpd*dt;
+      b.y += dy/d*gmaSpd*dt;
+    }
+    b.phase += dt*6;
+  }
+  // расталкивание бабушек
+  for(let i=0;i<g.grandmas.length;i++) for(let j=i+1;j<g.grandmas.length;j++){
+    const a=g.grandmas[i], b=g.grandmas[j];
+    const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy);
+    const min=a.r+b.r;
+    if(d>0 && d<min){ const push=(min-d)/2; a.x-=dx/d*push; a.y-=dy/d*push; b.x+=dx/d*push; b.y+=dy/d*push; }
+  }
+
+  // стоматологи бродят
+  for(const d of g.dentists){
+    if(d.daze>0){ d.daze -= dt; continue; }
+    d.dirT -= dt;
+    if(d.dirT<=0){ d.dirT=rand(1.2,3.2); const a=rand(0,Math.PI*2); d.vx=Math.cos(a)*rand(40,80); d.vy=Math.sin(a)*rand(40,80); }
+    d.x += d.vx*dt; d.y += d.vy*dt;
+    if(d.x<d.r || d.x>WORLD.w-d.r) d.vx*=-1;
+    if(d.y<d.r || d.y>WORLD.h-d.r) d.vy*=-1;
+    d.x=Math.max(d.r,Math.min(WORLD.w-d.r,d.x));
+    d.y=Math.max(d.r,Math.min(WORLD.h-d.r,d.y));
+    d.phase += dt*4;
+  }
+
+  // столкновения игрок-стоматолог
+  for(const d of g.dentists){
+    if(d.daze>0) continue;
+    if(Math.hypot(p.x-d.x,p.y-d.y) < p.r+d.r){
+      d.daze = 0.9;
+      const ang = Math.atan2(d.y-p.y, d.x-p.x);
+      d.x += Math.cos(ang)*70; d.y += Math.sin(ang)*70;
+      d.x=Math.max(d.r,Math.min(WORLD.w-d.r,d.x));
+      d.y=Math.max(d.r,Math.min(WORLD.h-d.r,d.y));
+      const n = 2 + Math.floor(Math.random()*3);
+      for(let i=0;i<n;i++) g.coins.push(makeCoin(d.x + rand(-20,20), d.y + rand(-10,10)));
+      sfx.hit();
+      addFloat(g, '+'+n+' 🪙', d.x, d.y-30, '#ffd36e');
+      g.shake = Math.max(g.shake, 0.15);
+    }
+  }
+
+  // столкновения игрок-бабушка
+  if(g.invuln<=0){
+    for(const b of g.grandmas){
+      if(Math.hypot(p.x-b.x,p.y-b.y) < p.r+b.r){
+        if(g.effects.shield){ g.effects.shield=false; addFloat(g,'Щит спас! 🛡️', p.x, p.y-40, '#7fd4ff'); sfx.bonus(); }
+        else {
+          g.lives--;
+          g.invuln = 1.6; g.shake = 0.5;
+          const ang=Math.atan2(p.y-b.y,p.x-b.x);
+          p.x += Math.cos(ang)*90; p.y += Math.sin(ang)*90;
+          p.x=Math.max(p.r,Math.min(WORLD.w-p.r,p.x));
+          p.y=Math.max(p.r,Math.min(WORLD.h-p.r,p.y));
+          sfx.hurt(); addFloat(g,'-1 ❤️', p.x, p.y-40, '#ff8b8b');
+          if(g.lives<=0){ endGame(); return; }
+        }
+        break;
+      }
+    }
+  }
+
+  // монетки
+  for(let i=g.coins.length-1;i>=0;i--){
+    const c = g.coins[i];
+    c.vx *= (1-4*dt); c.vy *= (1-4*dt);
+    c.x += c.vx*dt; c.y += c.vy*dt;
+    if(g.effects.magnet>0){
+      const dx=p.x-c.x, dy=p.y-c.y, d=Math.hypot(dx,dy);
+      if(d<150 && d>0){ c.x += dx/d*320*dt; c.y += dy/d*320*dt; }
+    }
+    if(Math.hypot(p.x-c.x,p.y-c.y) < p.r+c.r){
+      g.coins.splice(i,1); g.runCoins++; save.coins++;
+      g.combo++; g.comboTimer=2.5;
+      if(g.combo>0 && g.combo%10===0){ const b=5*Math.floor(g.combo/10); save.coins+=b; addFloat(g,'Бонус +'+b+'!', p.x, p.y-34, '#7fd4ff'); sfx.bonus(); }
+      sfx.coin();
+    }
+  }
+
+  // бонусы
+  for(let i=g.powerups.length-1;i>=0;i--){
+    const pu=g.powerups[i]; pu.phase+=dt*4;
+    if(Math.hypot(p.x-pu.x,p.y-pu.y) < p.r+pu.r){
+      const t=pu.type;
+      if(t==='speed') g.effects.speed=5;
+      if(t==='shield') g.effects.shield=true;
+      if(t==='magnet') g.effects.magnet=8;
+      if(t==='freeze') g.effects.freeze=4;
+      g.powerups.splice(i,1); sfx.power();
+      addFloat(g, POWER_NAMES[t], p.x, p.y-44, POWER_COLORS[t]);
+    }
+  }
+
+  // спавн бабушек и бонусов
+  g.grandTimer -= dt;
+  if(g.grandTimer<=0 && g.grandmas.length<6){ g.grandmas.push(makeGrandma()); g.grandTimer=20; }
+  g.powerTimer -= dt;
+  if(g.powerTimer<=0 && g.powerups.length<3){ g.powerups.push(makePowerup()); g.powerTimer=9; }
+
+  // всплывающие надписи
+  for(let i=g.floats.length-1;i>=0;i--){ const f=g.floats[i]; f.t-=dt; f.y-=26*dt; if(f.t<=0) g.floats.splice(i,1); }
+}
+
+function addFloat(g,text,x,y,color){ g.floats.push({text,x,y,color,t:1.4}); }
+
+function endGame(){
+  game.over = true;
+  save.best = Math.max(save.best, game.runCoins);
+  persist();
+  sfx.over();
+  $('go-run').textContent = game.runCoins;
+  $('go-total').textContent = save.coins;
+  $('go-best').textContent = save.best;
+  setTimeout(()=>showScreen('gameover'), 500);
+}
+
+/* ====================== Отрисовка ====================== */
+function renderGame(){
+  const g = game; if(!g) return;
+  const vw=innerWidth, vh=innerHeight;
+  let camX = g.player.x - vw/2, camY = g.player.y - vh/2;
+  camX = Math.max(0, Math.min(WORLD.w-vw, camX));
+  camY = Math.max(0, Math.min(WORLD.h-vh, camY));
+  if(WORLD.w<vw) camX=(WORLD.w-vw)/2;
+  if(WORLD.h<vh) camY=(WORLD.h-vh)/2;
+  let sx=0, sy=0;
+  if(g.shake>0){ sx=rand(-6,6)*g.shake*10; sy=rand(-6,6)*g.shake*10; }
+
+  gctx.setTransform(dpr,0,0,dpr,0,0);
+  gctx.clearRect(0,0,vw,vh);
+
+  // земля
+  gctx.fillStyle = '#dfeaf5';
+  gctx.fillRect(0,0,vw,vh);
+  gctx.save();
+  gctx.translate(-camX+sx, -camY+sy);
+  // сугробы
+  gctx.fillStyle = 'rgba(255,255,255,.5)';
+  for(let i=0;i<40;i++){
+    const px=(i*503)%WORLD.w, py=(i*331)%WORLD.h;
+    gctx.beginPath(); gctx.ellipse(px,py,90,30,0,0,Math.PI*2); gctx.fill();
+  }
+  // границы
+  gctx.strokeStyle='rgba(120,150,180,.5)'; gctx.lineWidth=4;
+  gctx.strokeRect(0,0,WORLD.w,WORLD.h);
+
+  // снег
+  gctx.fillStyle='rgba(255,255,255,.85)';
+  for(const s of g.snow){ gctx.beginPath(); gctx.arc(s.x,s.y,s.s,0,Math.PI*2); gctx.fill(); }
+
+  // монетки
+  for(const c of g.coins) drawCoin(gctx,c.x,c.y,c.r,g.time+c.phase);
+  // бонусы
+  for(const pu of g.powerups) drawPowerup(gctx,pu.x,pu.y,pu.r,pu.type,pu.phase);
+  // стоматологи
+  for(const d of g.dentists) drawDentist(gctx,d.x,d.y,d.r,d.phase,d.daze>0);
+  // бабушки
+  for(const b of g.grandmas) drawGrandma(gctx,b.x,b.y,b.r,b.phase,(g.effects.freeze>0 || g.vityaFreeze>0));
+  // Настя
+  const coat = coatById(save.equippedCoat);
+  drawNastya(gctx,g.player.x,g.player.y,g.player.r,coat,g.player.phase,g.player.dir);
+
+  // всплывающие надписи
+  gctx.textAlign='center'; gctx.textBaseline='middle';
+  for(const f of g.floats){
+    gctx.globalAlpha = Math.max(0, Math.min(1, f.t));
+    gctx.font='bold 18px sans-serif'; gctx.strokeStyle='rgba(0,0,0,.5)'; gctx.lineWidth=3;
+    gctx.strokeText(f.text,f.x,f.y); gctx.fillStyle=f.color; gctx.fillText(f.text,f.x,f.y);
+    gctx.globalAlpha=1;
+  }
+
+  gctx.restore();
+
+  // джойстик (в экранных координатах)
+  if(joy.active){
+    gctx.fillStyle='rgba(255,255,255,.18)';
+    gctx.beginPath(); gctx.arc(joy.ox,joy.oy,56,0,Math.PI*2); gctx.fill();
+    gctx.strokeStyle='rgba(255,255,255,.4)'; gctx.stroke();
+    gctx.fillStyle='rgba(255,255,255,.5)';
+    gctx.beginPath(); gctx.arc(joy.ox+joy.dx,joy.oy+joy.dy,26,0,Math.PI*2); gctx.fill();
+  }
+
+  // HUD
+  $('hud-lives').textContent = '❤️'.repeat(Math.max(0,g.lives)) + '🖤'.repeat(Math.max(0,3-g.lives));
+  $('hud-run').textContent = g.runCoins;
+  $('hud-total').textContent = save.coins;
+  $('hud-time').textContent = Math.floor(g.time);
+  const vb = $('btn-vitya');
+  if(g.vityaFreeze > 0){
+    vb.disabled = true; vb.classList.remove('ready'); vb.textContent = '❄️ '+Math.ceil(g.vityaFreeze)+'с';
+  } else if(g.cycle < 60){
+    vb.disabled = true; vb.classList.remove('ready'); vb.textContent = '🙏 '+Math.ceil(60 - g.cycle)+'с';
+  } else {
+    vb.disabled = false; vb.classList.add('ready'); vb.textContent = '🙏 Помощь от Вити';
+  }
+}
+
+/* ====================== Магазин ====================== */
+function renderStore(){
+  $('store-total').textContent = save.coins;
+  $('coats-list').innerHTML = COATS.map(c=>{
+    const owned = save.ownedCoats.includes(c.id);
+    const equipped = save.equippedCoat===c.id;
+    let btn;
+    if(equipped) btn = '<button class="btn small alt" disabled>Надето ✓</button>';
+    else if(owned) btn = '<button class="btn small" data-act="equip" data-id="'+c.id+'">Надеть</button>';
+    else btn = '<button class="btn small gold" data-act="buy-coat" data-id="'+c.id+'" data-price="'+c.price+'">'+c.price+' 🪙</button>';
+    return '<div class="shop-row"><span class="coat-dot" style="background:'+c.main+';border-color:'+c.trim+'"></span>'+
+      '<div class="nm">'+c.name+'<small>'+(c.price===0?'бесплатно':c.price+' монеток')+'</small></div><div class="pr">'+btn+'</div></div>';
+  }).join('');
+  $('phones-list').innerHTML = PHONES.map(p=>{
+    const owned = save.ownedPhones.includes(p.id);
+    return '<div class="shop-row"><span class="ic">'+p.ic+'</span><div class="nm">'+p.name+'<small>коллекция</small></div>'+
+      '<div class="pr">'+(owned?'<button class="btn small alt" disabled>Куплено ✓</button>':
+      '<button class="btn small gold" data-act="buy-phone" data-id="'+p.id+'" data-price="'+p.price+'">'+p.price+' 🪙</button>')+'</div></div>';
+  }).join('');
+  $('implants-list').innerHTML = IMPLANTS.map(p=>{
+    const owned = save.ownedImplants.includes(p.id);
+    return '<div class="shop-row"><span class="ic">'+p.ic+'</span><div class="nm">'+p.name+'<small>коллекция</small></div>'+
+      '<div class="pr">'+(owned?'<button class="btn small alt" disabled>Куплено ✓</button>':
+      '<button class="btn small gold" data-act="buy-imp" data-id="'+p.id+'" data-price="'+p.price+'">'+p.price+' 🪙</button>')+'</div></div>';
+  }).join('');
+}
+
+function refreshCoinLabels(){
+  $('menu-coins').textContent = save.coins;
+  $('store-total').textContent = save.coins;
+}
+
+function doBuy(price, onSuccess){
+  if(save.coins >= price){ save.coins -= price; onSuccess(); persist(); renderStore(); sfx.buy(); spawnConfetti(); }
+  else { shakeButton(); sfx.hurt(); }
+}
+function shakeButton(){ /* мягкая индикация нехватки денег */ }
+
+$('screen-store').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const act = b.dataset.act, id = b.dataset.id, price = +b.dataset.price;
+  if(act==='buy-coat') doBuy(price, ()=>save.ownedCoats.push(id));
+  else if(act==='buy-phone') doBuy(price, ()=>save.ownedPhones.push(id));
+  else if(act==='buy-imp') doBuy(price, ()=>save.ownedImplants.push(id));
+  else if(act==='equip'){ save.equippedCoat = id; persist(); renderStore(); sfx.bonus(); }
+});
+
+/* ====================== Навигация ====================== */
+$('pass-btn').addEventListener('click', submitPass);
+$('pass-input').addEventListener('keydown', e=>{ if(e.key==='Enter') submitPass(); });
+function submitPass(){
+  ensureAudio();
+  if($('pass-input').value.trim() === PASSWORD){
+    $('pass-err').textContent = '';
+    showScreen('menu');
+  } else {
+    $('pass-err').textContent = 'Неверный пароль, попробуй ещё раз ❄️';
+    $('pass-input').value=''; $('pass-input').focus(); sfx.hurt();
+  }
+}
+$('menu-play').addEventListener('click', ()=>{ ensureAudio(); startGame(); });
+$('menu-store').addEventListener('click', ()=>{ renderStore(); showScreen('store'); });
+$('menu-help').addEventListener('click', ()=>showScreen('help'));
+$('help-back').addEventListener('click', ()=>showScreen('menu'));
+$('store-back').addEventListener('click', ()=>showScreen('menu'));
+$('go-retry').addEventListener('click', ()=>{ ensureAudio(); startGame(); });
+$('go-store').addEventListener('click', ()=>{ renderStore(); showScreen('store'); });
+$('go-menu').addEventListener('click', ()=>showScreen('menu'));
+$('btn-quit').addEventListener('click', ()=>{ game=null; showScreen('menu'); });
+$('btn-vitya').addEventListener('click', ()=>{
+  if(!game || game.over) return;
+  if(game.cycle >= 60 && game.vityaFreeze <= 0){
+    game.vityaFreeze = 5;
+    game.cycle = 0;
+    addFloat(game, 'Витя помог! 🙏', game.player.x, game.player.y-44, '#ffd36e');
+    sfx.bonus();
+  }
+});
+
+/* ====================== Декоративный снег на меню ====================== */
+function addMenuSnow(containerId){
+  const el = $(containerId); if(!el) return;
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span'); s.className='snow-flake'; s.textContent='❄';
+    s.style.left=Math.random()*100+'%';
+    s.style.animationDuration=(6+Math.random()*7)+'s';
+    s.style.animationDelay=(-Math.random()*12)+'s';
+    s.style.fontSize=(12+Math.random()*14)+'px';
+    s.style.opacity=0.4+Math.random()*0.5;
+    el.appendChild(s);
+  }
+}
+addMenuSnow('screen-password'); addMenuSnow('screen-menu');
+
+/* ====================== Главный цикл ====================== */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  if(game && !game.over) updateGame(dt);
+  if(game) renderGame();
+  stepConfetti(dt);
+  requestAnimationFrame(loop);
+}
+
+/* ====================== Старт ====================== */
+loadSave();
+resizeGame(); resizeConfetti();
+refreshCoinLabels();
+showScreen('password');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
