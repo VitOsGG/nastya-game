@@ -128,7 +128,7 @@
         <p>👵 <b>Бабки-контролёрши с завода</b> — гонятся за тобой. Касание отнимает жизнь (всего 3 ❤️).</p>
         <p>❄️ <b>Снежинки-бонусы:</b> <span style="color:#3ec6e8">скорость</span>, <span style="color:#5a7de8">щит</span>, <span style="color:#e86ad1">магнит</span>, <span style="color:#7fd4ff">заморозка</span>.</p>
         <p>🙏 <b>Помощь от Вити</b> — кнопка появится через минуту игры: нажми, и все бабки замрут на 5 секунд. Затем снова через минуту.</p>
-        <p>👗 <b>Магазин:</b> на заработанные монетки купи себе шубы, айфоны и зубные импланты.</p>
+        <p>👗 <b>Магазин:</b> на заработанные монетки купи себе шубу, айфон, сумку, духи и косметику.</p>
         <p>💰 Монетки сохраняются между забегами!</p>
       </div>
       <button class="btn alt" id="help-back">Назад</button>
@@ -142,12 +142,16 @@
         <b>Гардероб 👗</b>
         <span>Монетки: <span id="store-total">0</span> 🪙</span>
       </div>
-      <div class="shop-sec">Шубы</div>
+      <div class="shop-sec">Шуба</div>
       <div id="coats-list"></div>
-      <div class="shop-sec">Айфоны</div>
+      <div class="shop-sec">Айфон</div>
       <div id="phones-list"></div>
-      <div class="shop-sec">Зубные импланты</div>
-      <div id="implants-list"></div>
+      <div class="shop-sec">Сумка</div>
+      <div id="bags-list"></div>
+      <div class="shop-sec">Духи</div>
+      <div id="perfumes-list"></div>
+      <div class="shop-sec">Косметика</div>
+      <div id="cosmetics-list"></div>
       <button class="btn alt" id="store-back" style="margin-top:10px;">Назад</button>
     </div>
   </div>
@@ -191,31 +195,27 @@ const SAVE_KEY = 'nastya_newyear_save_v1';
 const WORLD = { w: 2200, h: 1600 };
 
 /* ====================== Данные магазина ====================== */
+const DEFAULT_COAT = { id:'classic', name:'Классическая шубка', main:'#e9d6b8', trim:'#f7ead6' };
 const COATS = [
-  { id:'cream', name:'Кремовая классика', main:'#e9d6b8', trim:'#f7ead6', price:0 },
-  { id:'snow',  name:'Снежная',          main:'#f5f5f7', trim:'#ffffff', price:120 },
-  { id:'pink',  name:'Розовая мечта',    main:'#f4a7c0', trim:'#fbd3e0', price:260 },
-  { id:'red',   name:'Красная праздничная', main:'#d23b3b', trim:'#f4b8b8', price:450 },
-  { id:'green', name:'Изумрудная',       main:'#2f9e77', trim:'#bfe8d6', price:700 },
-  { id:'gold',  name:'Золотая роскошь',  main:'#e0b23a', trim:'#f7e4a8', price:1000 },
+  { id:'fendi', name:'Шуба Fendi', main:'#c08a5a', trim:'#f2e2cd', price:400 },
 ];
 const PHONES = [
-  { id:'p12', name:'Айфон 12', price:80, ic:'📱' },
-  { id:'p13', name:'Айфон 13 Pro', price:200, ic:'📱' },
-  { id:'p14', name:'Айфон 14 Pro Max', price:400, ic:'📱' },
-  { id:'p15', name:'Айфон 15 Pro Max', price:800, ic:'📱' },
+  { id:'iphone18', name:'iPhone 18 Pro Max', price:800, ic:'📱' },
 ];
-const IMPLANTS = [
-  { id:'i1', name:'Стандартный имплант', price:60, ic:'🦷' },
-  { id:'i2', name:'Серебряный имплант', price:180, ic:'🦷' },
-  { id:'i3', name:'Золотой зуб', price:500, ic:'🦷' },
-  { id:'i4', name:'Бриллиантовый имплант', price:900, ic:'🦷' },
+const BAGS = [
+  { id:'versace', name:'Сумка Versace', price:600, ic:'👜' },
+];
+const PERFUMES = [
+  { id:'chanel5', name:'Chanel №5', price:300, ic:'🧴' },
+];
+const COSMETICS = [
+  { id:'dior', name:'Помада Dior', price:200, ic:'💄' },
 ];
 
 /* ====================== Сохранение ====================== */
 function defaultSave(){
-  return { coins:0, ownedCoats:['cream'], ownedPhones:[], ownedImplants:[],
-           equippedCoat:'cream', best:0 };
+  return { coins:0, ownedCoats:['classic'], ownedPhones:[], ownedBags:[], ownedPerfumes:[], ownedCosmetics:[],
+           equippedCoat:'classic', best:0 };
 }
 let save = defaultSave();
 function loadSave(){
@@ -227,7 +227,7 @@ function loadSave(){
 function persist(){
   try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
 }
-function coatById(id){ return COATS.find(c=>c.id===id) || COATS[0]; }
+function coatById(id){ if(id === DEFAULT_COAT.id) return DEFAULT_COAT; return COATS.find(c=>c.id===id) || DEFAULT_COAT; }
 
 /* ====================== DOM ====================== */
 const $ = id => document.getElementById(id);
@@ -576,7 +576,7 @@ function updateGame(dt){
 
   // бабушки: медленно на старте, максимум за 55 секунд цикла (цикл сбрасывается после Вити)
   const ramp = Math.min(1, g.cycle/55);
-  const gmaSpd = 85 + (195 - 85) * ramp;
+  const gmaSpd = 80 + (150 - 80) * ramp;
   const frozen = g.effects.freeze>0 || g.vityaFreeze>0;
   for(const b of g.grandmas){
     if(!frozen){
@@ -792,18 +792,19 @@ function renderStore(){
     return '<div class="shop-row"><span class="coat-dot" style="background:'+c.main+';border-color:'+c.trim+'"></span>'+
       '<div class="nm">'+c.name+'<small>'+(c.price===0?'бесплатно':c.price+' монеток')+'</small></div><div class="pr">'+btn+'</div></div>';
   }).join('');
-  $('phones-list').innerHTML = PHONES.map(p=>{
-    const owned = save.ownedPhones.includes(p.id);
-    return '<div class="shop-row"><span class="ic">'+p.ic+'</span><div class="nm">'+p.name+'<small>коллекция</small></div>'+
-      '<div class="pr">'+(owned?'<button class="btn small alt" disabled>Куплено ✓</button>':
-      '<button class="btn small gold" data-act="buy-phone" data-id="'+p.id+'" data-price="'+p.price+'">'+p.price+' 🪙</button>')+'</div></div>';
-  }).join('');
-  $('implants-list').innerHTML = IMPLANTS.map(p=>{
-    const owned = save.ownedImplants.includes(p.id);
-    return '<div class="shop-row"><span class="ic">'+p.ic+'</span><div class="nm">'+p.name+'<small>коллекция</small></div>'+
-      '<div class="pr">'+(owned?'<button class="btn small alt" disabled>Куплено ✓</button>':
-      '<button class="btn small gold" data-act="buy-imp" data-id="'+p.id+'" data-price="'+p.price+'">'+p.price+' 🪙</button>')+'</div></div>';
-  }).join('');
+
+  function list(el, arr, ownedArr, act){
+    el.innerHTML = arr.map(p=>{
+      const owned = ownedArr.includes(p.id);
+      return '<div class="shop-row"><span class="ic">'+p.ic+'</span><div class="nm">'+p.name+'<small>коллекция</small></div>'+
+        '<div class="pr">'+(owned?'<button class="btn small alt" disabled>Куплено ✓</button>':
+        '<button class="btn small gold" data-act="'+act+'" data-id="'+p.id+'" data-price="'+p.price+'">'+p.price+' 🪙</button>')+'</div></div>';
+    }).join('');
+  }
+  list($('phones-list'), PHONES, save.ownedPhones, 'buy-phone');
+  list($('bags-list'), BAGS, save.ownedBags, 'buy-bag');
+  list($('perfumes-list'), PERFUMES, save.ownedPerfumes, 'buy-perfume');
+  list($('cosmetics-list'), COSMETICS, save.ownedCosmetics, 'buy-cosmetics');
 }
 
 function refreshCoinLabels(){
@@ -820,9 +821,11 @@ function shakeButton(){ /* мягкая индикация нехватки де
 $('screen-store').addEventListener('click', e=>{
   const b = e.target.closest('button[data-act]'); if(!b) return;
   const act = b.dataset.act, id = b.dataset.id, price = +b.dataset.price;
-  if(act==='buy-coat') doBuy(price, ()=>save.ownedCoats.push(id));
+  if(act==='buy-coat') doBuy(price, ()=>{ save.ownedCoats.push(id); save.equippedCoat = id; });
   else if(act==='buy-phone') doBuy(price, ()=>save.ownedPhones.push(id));
-  else if(act==='buy-imp') doBuy(price, ()=>save.ownedImplants.push(id));
+  else if(act==='buy-bag') doBuy(price, ()=>save.ownedBags.push(id));
+  else if(act==='buy-perfume') doBuy(price, ()=>save.ownedPerfumes.push(id));
+  else if(act==='buy-cosmetics') doBuy(price, ()=>save.ownedCosmetics.push(id));
   else if(act==='equip'){ save.equippedCoat = id; persist(); renderStore(); sfx.bonus(); }
 });
 
