@@ -94,6 +94,14 @@
   .cat-btn:active{ transform:scale(.97); background:rgba(255,255,255,.16); }
 
   #confetti{ position:fixed; inset:0; pointer-events:none; z-index:50; }
+  #buy-toast{ position:fixed; top:16%; left:50%; transform:translateX(-50%);
+    background:rgba(20,40,25,.92); border:1px solid rgba(255,211,110,.6); color:#fff;
+    border-radius:16px; padding:18px 26px; font-size:17px; text-align:center; z-index:60;
+    box-shadow:0 10px 30px rgba(0,0,0,.45); pointer-events:none; max-width:90%; }
+  #buy-toast.show{ animation:toastIn .3s ease; }
+  #buy-toast b{ color:#ffd36e; }
+  @keyframes toastIn{ from{ opacity:0; transform:translateX(-50%) scale(.8); }
+    to{ opacity:1; transform:translateX(-50%) scale(1); } }
 
   #gameover .big{ font-size:44px; margin:4px 0; }
   .stat{ font-size:17px; margin:3px 0; color:#dcebfa; }
@@ -185,6 +193,7 @@
   </div>
 
   <canvas id="confetti"></canvas>
+  <div id="buy-toast" class="hidden"></div>
 
 <script>
 'use strict';
@@ -247,7 +256,7 @@ const PRODUCTS = {
     { id:'imp-silver', name:'Имплант серебряный', price:400, ic:'🦷' },
     { id:'imp-gold', name:'Золотой зуб', price:800, ic:'🦷' },
     { id:'imp-diamond', name:'Имплант бриллиантовый', price:1500, ic:'💎' },
-    { id:'imp-hollywood', name:'Голливудская улыбка', price:2500, ic:'😁' },
+    { id:'imp-veneers', name:'Виниры', price:3000, ic:'😁' },
   ],
 };
 
@@ -941,22 +950,36 @@ function refreshCoinLabels(){
   $('store-total').textContent = save.coins;
 }
 
-function doBuy(price, onSuccess){
-  if(save.coins >= price){ save.coins -= price; onSuccess(); persist(); renderStore(); sfx.buy(); spawnConfetti(); }
-  else { shakeButton(); sfx.hurt(); }
+function doBuy(price, name, onSuccess){
+  if(save.coins >= price){
+    save.coins -= price; onSuccess(); persist(); renderStore();
+    sfx.buy(); spawnConfetti(); showBuyToast(name);
+  } else { shakeButton(); sfx.hurt(); }
 }
 function shakeButton(){ /* мягкая индикация нехватки денег */ }
+function showBuyToast(name){
+  const t = $('buy-toast');
+  t.innerHTML = '🎉 Поздравляю с покупкой!<br><b>'+name+'</b> 🛍️';
+  t.classList.remove('hidden'); t.classList.add('show');
+  clearTimeout(showBuyToast._t);
+  showBuyToast._t = setTimeout(()=>{ t.classList.remove('show'); t.classList.add('hidden'); }, 2000);
+}
 
 $('screen-store').addEventListener('click', e=>{
-  const catBtn = e.target.closest('button[data-cat]');
-  if(catBtn){ storeCat = catBtn.dataset.cat; renderStore(); return; }
-  const b = e.target.closest('button[data-act]'); if(!b) return;
-  const act = b.dataset.act, cat = b.dataset.cat, id = b.dataset.id, price = +b.dataset.price;
-  if(act === 'buy'){
-    if(cat === 'coats') doBuy(price, ()=>{ save.owned.coats.push(id); save.equippedCoat = id; });
-    else doBuy(price, ()=>save.owned[cat].push(id));
+  const b = e.target.closest('button[data-act]');
+  if(b){
+    const act = b.dataset.act, cat = b.dataset.cat, id = b.dataset.id, price = +b.dataset.price;
+    if(act === 'buy'){
+      const item = PRODUCTS[cat].find(x=>x.id===id);
+      const name = item ? item.name : 'покупка';
+      if(cat === 'coats') doBuy(price, name, ()=>{ save.owned.coats.push(id); save.equippedCoat = id; });
+      else doBuy(price, name, ()=>save.owned[cat].push(id));
+    }
+    else if(act === 'equip'){ save.equippedCoat = id; persist(); renderStore(); sfx.bonus(); }
+    return;
   }
-  else if(act === 'equip'){ save.equippedCoat = id; persist(); renderStore(); sfx.bonus(); }
+  const catBtn = e.target.closest('button[data-cat]');
+  if(catBtn){ storeCat = catBtn.dataset.cat; renderStore(); }
 });
 
 /* ====================== Навигация ====================== */
