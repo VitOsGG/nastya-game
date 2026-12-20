@@ -178,6 +178,19 @@
     </div>
   </div>
 
+  <!-- Победа: всё куплено -->
+  <div id="screen-win" class="screen hidden">
+    <div class="card">
+      <div class="emoji-big">🏆</div>
+      <h1>Ты прошла игру!</h1>
+      <p class="sub">Ты купила всё в магазине 🎉</p>
+      <p style="font-size:17px; line-height:1.6; color:#ffe6ad; margin:6px 0 18px;">
+        Ты умница, и в жизни у тебя тоже всё получится,<br>но главное — быть счастливой ❤️
+      </p>
+      <button class="btn gold" id="win-menu">Спасибо! 💖</button>
+    </div>
+  </div>
+
   <!-- Игра -->
   <div id="game-wrap" class="hidden">
     <canvas id="game"></canvas>
@@ -280,7 +293,7 @@ function coatById(id){ if(id === DEFAULT_COAT.id) return DEFAULT_COAT; return (P
 
 /* ====================== DOM ====================== */
 const $ = id => document.getElementById(id);
-const screens = ['password','menu','help','store','gameover'];
+const screens = ['password','menu','help','store','gameover','win'];
 function showScreen(name){
   screens.forEach(s => $('screen-'+s).classList.add('hidden'));
   const g = $('game-wrap');
@@ -954,7 +967,11 @@ function doBuy(price, name, onSuccess){
   if(save.coins >= price){
     save.coins -= price; onSuccess(); persist(); renderStore();
     sfx.buy(); spawnConfetti(); showBuyToast(name);
+    if(allItemsOwned()){ setTimeout(()=>{ showScreen('win'); spawnConfetti(); }, 700); }
   } else { shakeButton(); sfx.hurt(); }
+}
+function allItemsOwned(){
+  return CATEGORIES.every(cat => PRODUCTS[cat.id].every(p => save.owned[cat.id].includes(p.id)));
 }
 function shakeButton(){ /* мягкая индикация нехватки денег */ }
 function showBuyToast(name){
@@ -1006,6 +1023,7 @@ $('store-back').addEventListener('click', ()=>{
 $('go-retry').addEventListener('click', ()=>{ ensureAudio(); startGame(); });
 $('go-store').addEventListener('click', openStore);
 $('go-menu').addEventListener('click', ()=>showScreen('menu'));
+$('win-menu').addEventListener('click', ()=>{ spawnConfetti(); showScreen('menu'); });
 $('btn-quit').addEventListener('click', ()=>{ game=null; showScreen('menu'); });
 $('btn-vitya').addEventListener('click', ()=>{
   if(!game || game.over) return;
