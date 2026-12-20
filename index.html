@@ -774,6 +774,7 @@ function updateGame(dt){
       g.coins.splice(i,1); g.runCoins++; save.coins++;
       g.combo++; g.comboTimer=2.5;
       if(g.combo>0 && g.combo%10===0){ const b=5*Math.floor(g.combo/10); save.coins+=b; addFloat(g,'Бонус +'+b+'!', p.x, p.y-34, '#7fd4ff'); sfx.bonus(); }
+      persist();
       sfx.coin();
     }
   }
@@ -1024,7 +1025,7 @@ $('go-retry').addEventListener('click', ()=>{ ensureAudio(); startGame(); });
 $('go-store').addEventListener('click', openStore);
 $('go-menu').addEventListener('click', ()=>showScreen('menu'));
 $('win-menu').addEventListener('click', ()=>{ spawnConfetti(); showScreen('menu'); });
-$('btn-quit').addEventListener('click', ()=>{ game=null; showScreen('menu'); });
+$('btn-quit').addEventListener('click', ()=>{ persist(); game=null; showScreen('menu'); });
 $('btn-vitya').addEventListener('click', ()=>{
   if(!game || game.over) return;
   if(game.cycle >= 60 && game.vityaFreeze <= 0){
