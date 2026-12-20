@@ -87,6 +87,11 @@
   .coat-dot{ display:inline-block; width:18px; height:18px; border-radius:50%;
     border:2px solid rgba(255,255,255,.7); }
   #store-total{ color:#ffd36e; font-size:17px; font-weight:800; }
+  .cat-btn{ display:block; width:100%; text-align:left; cursor:pointer; border:none; border-radius:14px;
+    background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); color:#fff;
+    font-size:17px; font-weight:600; padding:15px 16px; margin:7px 0; }
+  .cat-btn .ic{ font-size:22px; }
+  .cat-btn:active{ transform:scale(.97); background:rgba(255,255,255,.16); }
 
   #confetti{ position:fixed; inset:0; pointer-events:none; z-index:50; }
 
@@ -132,31 +137,22 @@
         <p>👵 <b>Бабки-контролёрши с завода</b> — гонятся за тобой. Касание отнимает жизнь (всего 3 ❤️).</p>
         <p>❄️ <b>Снежинки-бонусы:</b> <span style="color:#3ec6e8">скорость</span>, <span style="color:#5a7de8">щит</span>, <span style="color:#e86ad1">магнит</span>, <span style="color:#7fd4ff">заморозка</span>.</p>
         <p>🙏 <b>Помощь от Вити</b> — кнопка появится через минуту игры: нажми, и все бабки замрут на 5 секунд. Затем снова через минуту.</p>
-        <p>👗 <b>Магазин:</b> на заработанные монетки купи себе шубу, айфон, сумку, духи и зубной имплант.</p>
+        <p>👗 <b>Магазин:</b> на заработанные монетки купи себе гаджеты, шубы, сумки, духи и импланты.</p>
         <p>💰 Монетки сохраняются между забегами!</p>
       </div>
       <button class="btn alt" id="help-back">Назад</button>
     </div>
   </div>
 
-  <!-- Магазин / гардероб -->
+  <!-- Магазин -->
   <div id="screen-store" class="screen hidden">
     <div class="card">
       <div class="shop-head">
-        <b>Покупки 🛍️</b>
+        <b id="store-title">Покупки 🛍️</b>
         <span>Монетки: <span id="store-total">0</span> 🪙</span>
       </div>
-      <div class="shop-sec">Шуба</div>
-      <div id="coats-list"></div>
-      <div class="shop-sec">Айфон</div>
-      <div id="phones-list"></div>
-      <div class="shop-sec">Сумка</div>
-      <div id="bags-list"></div>
-      <div class="shop-sec">Духи</div>
-      <div id="perfumes-list"></div>
-      <div class="shop-sec">Имплант</div>
-      <div id="implants-list"></div>
-      <button class="btn alt" id="store-back" style="margin-top:10px;">Назад</button>
+      <div id="store-list"></div>
+      <button class="btn alt" id="store-back" style="margin-top:10px;">В меню</button>
     </div>
   </div>
 
@@ -209,25 +205,56 @@ for(let i=0;i<14;i++){
 
 /* ====================== Данные магазина ====================== */
 const DEFAULT_COAT = { id:'classic', name:'Классическая шубка', main:'#e9d6b8', trim:'#f7ead6' };
-const COATS = [
-  { id:'fendi', name:'Шуба Fendi', main:'#c08a5a', trim:'#f2e2cd', price:400 },
+
+const CATEGORIES = [
+  { id:'gadgets', name:'Гаджеты', ic:'📱' },
+  { id:'coats', name:'Шубы', ic:'🧥' },
+  { id:'bags', name:'Сумки', ic:'👜' },
+  { id:'perfumes', name:'Духи', ic:'🧴' },
+  { id:'implants', name:'Импланты', ic:'🦷' },
 ];
-const PHONES = [
-  { id:'iphone18', name:'iPhone 18 Pro Max', price:800, ic:'📱' },
-];
-const BAGS = [
-  { id:'versace', name:'Сумка Versace', price:600, ic:'👜' },
-];
-const PERFUMES = [
-  { id:'chanel5', name:'Chanel №5', price:300, ic:'🧴' },
-];
-const IMPLANTS = [
-  { id:'implant', name:'Зубной имплант', price:250, ic:'🦷' },
-];
+const PRODUCTS = {
+  gadgets: [
+    { id:'iphone-duo', name:'Айфон Дуо', price:500, ic:'📱' },
+    { id:'iphone18', name:'Айфон 18 Про Макс', price:800, ic:'📱' },
+    { id:'airpods', name:'Эйрподс', price:300, ic:'🎧' },
+    { id:'apple-watch', name:'Эпл Вотч', price:400, ic:'⌚' },
+    { id:'macbook', name:'Макбук', price:1200, ic:'💻' },
+  ],
+  coats: [
+    { id:'coat-budget', name:'Шуба «Эконом»', main:'#c9b39a', trim:'#f0e6d8', price:150 },
+    { id:'coat-moda', name:'Шуба «Мода»', main:'#e05252', trim:'#f4c9c9', price:400 },
+    { id:'coat-fendi', name:'Шуба Fendi', main:'#c08a5a', trim:'#f2e2cd', price:700 },
+    { id:'coat-maxmara', name:'Шуба Max Mara', main:'#2f9e77', trim:'#bfe8d6', price:1100 },
+    { id:'coat-chanel', name:'Шуба Chanel', main:'#e0b23a', trim:'#f7e4a8', price:2000 },
+  ],
+  bags: [
+    { id:'bag-zara', name:'Сумка Zara', price:150, ic:'👜' },
+    { id:'bag-mk', name:'Сумка Michael Kors', price:400, ic:'👜' },
+    { id:'bag-versace', name:'Сумка Versace', price:700, ic:'👜' },
+    { id:'bag-gucci', name:'Сумка Gucci', price:1200, ic:'👛' },
+    { id:'bag-hermes', name:'Сумка Hermès', price:2500, ic:'👜' },
+  ],
+  perfumes: [
+    { id:'perfume-avon', name:'Духи Avon', price:100, ic:'🧴' },
+    { id:'perfume-lancome', name:'Духи Lancôme', price:350, ic:'🧴' },
+    { id:'perfume-chanel5', name:'Chanel №5', price:600, ic:'🧴' },
+    { id:'perfume-dior', name:'Dior J’adore', price:900, ic:'🧴' },
+    { id:'perfume-creed', name:'Creed Aventus', price:1800, ic:'🧴' },
+  ],
+  implants: [
+    { id:'imp-basic', name:'Имплант простой', price:200, ic:'🦷' },
+    { id:'imp-silver', name:'Имплант серебряный', price:400, ic:'🦷' },
+    { id:'imp-gold', name:'Золотой зуб', price:800, ic:'🦷' },
+    { id:'imp-diamond', name:'Имплант бриллиантовый', price:1500, ic:'💎' },
+    { id:'imp-hollywood', name:'Голливудская улыбка', price:2500, ic:'😁' },
+  ],
+};
 
 /* ====================== Сохранение ====================== */
 function defaultSave(){
-  return { coins:0, ownedCoats:['classic'], ownedPhones:[], ownedBags:[], ownedPerfumes:[], ownedImplants:[],
+  return { coins:0,
+           owned:{ gadgets:[], coats:['classic'], bags:[], perfumes:[], implants:[] },
            equippedCoat:'classic', best:0 };
 }
 let save = defaultSave();
@@ -240,7 +267,7 @@ function loadSave(){
 function persist(){
   try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
 }
-function coatById(id){ if(id === DEFAULT_COAT.id) return DEFAULT_COAT; return COATS.find(c=>c.id===id) || DEFAULT_COAT; }
+function coatById(id){ if(id === DEFAULT_COAT.id) return DEFAULT_COAT; return (PRODUCTS.coats.find(c=>c.id===id)) || DEFAULT_COAT; }
 
 /* ====================== DOM ====================== */
 const $ = id => document.getElementById(id);
@@ -498,6 +525,29 @@ function drawGift(ctx,x,y,s){
   ctx.beginPath(); ctx.arc(x, y - s*1.6, s*0.28, 0, Math.PI*2); ctx.fill();
 }
 
+function drawVitya(ctx,x,y,r,phase){
+  const k = r/26; ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+  const leg = Math.sin(phase)*3.5;
+  // ноги (бег)
+  ctx.fillStyle = '#2e2e3a'; rr(ctx,-6,15+leg,5,9,2); rr(ctx,1,15-leg,5,9,2);
+  // куртка
+  ctx.fillStyle = '#4a6fa5'; rr(ctx,-13,-4,26,20,7);
+  // руки (бег)
+  ctx.fillStyle = '#4a6fa5'; rr(ctx,-18,2,6,12,3); rr(ctx,12,2,6,12,3);
+  ctx.fillStyle = '#f2c8a8'; circ(ctx,-15,13,3); circ(ctx,15,13,3);
+  // голова
+  ctx.fillStyle = '#f2c8a8'; circ(ctx,0,-12,9);
+  // короткие чёрные волосы
+  ctx.fillStyle = '#1b1b22';
+  ctx.beginPath(); ctx.arc(0,-13,9.4, Math.PI, Math.PI*2); ctx.fill();
+  // чёрная борода
+  ctx.fillStyle = '#1b1b22';
+  ctx.beginPath(); ctx.arc(0,-7,7.2, 0, Math.PI); ctx.closePath(); ctx.fill();
+  // глаза
+  ctx.fillStyle = '#2b1c12'; circ(ctx,-3,-13,1.3); circ(ctx,3,-13,1.3);
+  ctx.restore();
+}
+
 const POWER_COLORS = { speed:'#3ec6e8', shield:'#5a7de8', magnet:'#e86ad1', freeze:'#7fd4ff' };
 const POWER_NAMES = { speed:'Скорость ⚡', shield:'Щит 🛡️', magnet:'Магнит 🧲', freeze:'Заморозка 🧊' };
 function drawPowerup(ctx,x,y,r,type,t){
@@ -570,7 +620,7 @@ function startGame(){
     grandmas:[makeGrandma(), makeGrandma()],
     dentists:[], coins:[], powerups:[], floats:[],
     lives:3, runCoins:0, time:0, invuln:0, shake:0, combo:0, comboTimer:0,
-    grandTimer:20, powerTimer:9, vityaFreeze:0, cycle:0, snow:[],
+    grandTimer:20, powerTimer:9, vityaFreeze:0, cycle:0, vityaRun:0, vityaMsg:0, snow:[],
     effects:{ speed:0, shield:false, magnet:0, freeze:0 },
     over:false,
   };
@@ -602,6 +652,8 @@ function updateGame(dt){
   for(const k in g.effects){ if(k==='shield') continue; if(g.effects[k]>0) g.effects[k]-=dt; }
   g.effects.freeze = Math.max(0, g.effects.freeze);
   if(g.vityaFreeze > 0){ g.vityaFreeze -= dt; } else { g.cycle += dt; }
+  if(g.vityaRun > 0) g.vityaRun -= dt;
+  if(g.vityaMsg > 0) g.vityaMsg -= dt;
 
   // движение игрока
   const iv = inputVec();
@@ -810,6 +862,25 @@ function renderGame(){
     gctx.beginPath(); gctx.arc(joy.ox+joy.dx,joy.oy+joy.dy,26,0,Math.PI*2); gctx.fill();
   }
 
+  // Витя бежит по экрану + надпись
+  if(g.vityaRun > 0){
+    const prog = 1 - g.vityaRun/1.3;
+    const vx = -60 + prog*(innerWidth+120);
+    drawVitya(gctx, vx, innerHeight*0.55, 30, g.time*18);
+  }
+  if(g.vityaMsg > 0){
+    const a = Math.max(0, Math.min(1, g.vityaMsg));
+    gctx.globalAlpha = a;
+    gctx.textAlign='center'; gctx.textBaseline='middle';
+    gctx.font='bold 24px sans-serif';
+    const ty = innerHeight*0.68;
+    gctx.strokeStyle='rgba(0,0,0,.6)'; gctx.lineWidth=4;
+    gctx.strokeText('Витя остановил бабулек', innerWidth/2, ty);
+    gctx.fillStyle='#ffd36e';
+    gctx.fillText('Витя остановил бабулек', innerWidth/2, ty);
+    gctx.globalAlpha = 1;
+  }
+
   // HUD
   $('hud-lives').textContent = '❤️'.repeat(Math.max(0,g.lives)) + '🖤'.repeat(Math.max(0,3-g.lives));
   $('hud-run').textContent = g.runCoins;
@@ -826,31 +897,43 @@ function renderGame(){
 }
 
 /* ====================== Магазин ====================== */
+let storeCat = null;
+function openStore(){ storeCat = null; renderStore(); showScreen('store'); }
+
 function renderStore(){
   $('store-total').textContent = save.coins;
-  $('coats-list').innerHTML = COATS.map(c=>{
-    const owned = save.ownedCoats.includes(c.id);
-    const equipped = save.equippedCoat===c.id;
-    let btn;
-    if(equipped) btn = '<button class="btn small alt" disabled>Надето ✓</button>';
-    else if(owned) btn = '<button class="btn small" data-act="equip" data-id="'+c.id+'">Надеть</button>';
-    else btn = '<button class="btn small gold" data-act="buy-coat" data-id="'+c.id+'" data-price="'+c.price+'">'+c.price+' 🪙</button>';
-    return '<div class="shop-row"><span class="coat-dot" style="background:'+c.main+';border-color:'+c.trim+'"></span>'+
-      '<div class="nm">'+c.name+'<small>'+(c.price===0?'бесплатно':c.price+' монеток')+'</small></div><div class="pr">'+btn+'</div></div>';
-  }).join('');
+  if(storeCat === null){ renderStoreCategories(); } else { renderStoreProducts(storeCat); }
+}
 
-  function list(el, arr, ownedArr, act){
-    el.innerHTML = arr.map(p=>{
-      const owned = ownedArr.includes(p.id);
-      return '<div class="shop-row"><span class="ic">'+p.ic+'</span><div class="nm">'+p.name+'<small>коллекция</small></div>'+
-        '<div class="pr">'+(owned?'<button class="btn small alt" disabled>Куплено ✓</button>':
-        '<button class="btn small gold" data-act="'+act+'" data-id="'+p.id+'" data-price="'+p.price+'">'+p.price+' 🪙</button>')+'</div></div>';
-    }).join('');
-  }
-  list($('phones-list'), PHONES, save.ownedPhones, 'buy-phone');
-  list($('bags-list'), BAGS, save.ownedBags, 'buy-bag');
-  list($('perfumes-list'), PERFUMES, save.ownedPerfumes, 'buy-perfume');
-  list($('implants-list'), IMPLANTS, save.ownedImplants, 'buy-imp');
+function renderStoreCategories(){
+  $('store-title').textContent = 'Покупки 🛍️';
+  $('store-list').innerHTML = CATEGORIES.map(c=>{
+    return '<button class="cat-btn" data-cat="'+c.id+'"><span class="ic">'+c.ic+'</span> '+c.name+'</button>';
+  }).join('');
+  $('store-back').textContent = 'В меню';
+}
+
+function renderStoreProducts(catId){
+  const cat = CATEGORIES.find(c=>c.id===catId);
+  $('store-title').textContent = cat.ic+' '+cat.name;
+  const items = PRODUCTS[catId];
+  const ownedArr = save.owned[catId];
+  $('store-list').innerHTML = items.map(p=>{
+    const owned = ownedArr.includes(p.id);
+    let btn;
+    if(catId === 'coats'){
+      const equipped = save.equippedCoat === p.id;
+      if(equipped) btn = '<button class="btn small alt" disabled>Надето ✓</button>';
+      else if(owned) btn = '<button class="btn small" data-act="equip" data-cat="coats" data-id="'+p.id+'">Надеть</button>';
+      else btn = '<button class="btn small gold" data-act="buy" data-cat="coats" data-id="'+p.id+'" data-price="'+p.price+'">'+p.price+' 🪙</button>';
+    } else {
+      btn = owned ? '<button class="btn small alt" disabled>Куплено ✓</button>' :
+        '<button class="btn small gold" data-act="buy" data-cat="'+catId+'" data-id="'+p.id+'" data-price="'+p.price+'">'+p.price+' 🪙</button>';
+    }
+    const icon = p.main ? '<span class="coat-dot" style="background:'+p.main+';border-color:'+p.trim+'"></span>' : '<span class="ic">'+p.ic+'</span>';
+    return '<div class="shop-row">'+icon+'<div class="nm">'+p.name+'<small>'+p.price+' монеток</small></div><div class="pr">'+btn+'</div></div>';
+  }).join('');
+  $('store-back').textContent = '← К категориям';
 }
 
 function refreshCoinLabels(){
@@ -865,14 +948,15 @@ function doBuy(price, onSuccess){
 function shakeButton(){ /* мягкая индикация нехватки денег */ }
 
 $('screen-store').addEventListener('click', e=>{
+  const catBtn = e.target.closest('button[data-cat]');
+  if(catBtn){ storeCat = catBtn.dataset.cat; renderStore(); return; }
   const b = e.target.closest('button[data-act]'); if(!b) return;
-  const act = b.dataset.act, id = b.dataset.id, price = +b.dataset.price;
-  if(act==='buy-coat') doBuy(price, ()=>{ save.ownedCoats.push(id); save.equippedCoat = id; });
-  else if(act==='buy-phone') doBuy(price, ()=>save.ownedPhones.push(id));
-  else if(act==='buy-bag') doBuy(price, ()=>save.ownedBags.push(id));
-  else if(act==='buy-perfume') doBuy(price, ()=>save.ownedPerfumes.push(id));
-  else if(act==='buy-imp') doBuy(price, ()=>save.ownedImplants.push(id));
-  else if(act==='equip'){ save.equippedCoat = id; persist(); renderStore(); sfx.bonus(); }
+  const act = b.dataset.act, cat = b.dataset.cat, id = b.dataset.id, price = +b.dataset.price;
+  if(act === 'buy'){
+    if(cat === 'coats') doBuy(price, ()=>{ save.owned.coats.push(id); save.equippedCoat = id; });
+    else doBuy(price, ()=>save.owned[cat].push(id));
+  }
+  else if(act === 'equip'){ save.equippedCoat = id; persist(); renderStore(); sfx.bonus(); }
 });
 
 /* ====================== Навигация ====================== */
@@ -889,12 +973,15 @@ function submitPass(){
   }
 }
 $('menu-play').addEventListener('click', ()=>{ ensureAudio(); startGame(); });
-$('menu-store').addEventListener('click', ()=>{ renderStore(); showScreen('store'); });
+$('menu-store').addEventListener('click', openStore);
 $('menu-help').addEventListener('click', ()=>showScreen('help'));
 $('help-back').addEventListener('click', ()=>showScreen('menu'));
-$('store-back').addEventListener('click', ()=>showScreen('menu'));
+$('store-back').addEventListener('click', ()=>{
+  if(storeCat !== null){ storeCat = null; renderStore(); }
+  else showScreen('menu');
+});
 $('go-retry').addEventListener('click', ()=>{ ensureAudio(); startGame(); });
-$('go-store').addEventListener('click', ()=>{ renderStore(); showScreen('store'); });
+$('go-store').addEventListener('click', openStore);
 $('go-menu').addEventListener('click', ()=>showScreen('menu'));
 $('btn-quit').addEventListener('click', ()=>{ game=null; showScreen('menu'); });
 $('btn-vitya').addEventListener('click', ()=>{
@@ -902,7 +989,8 @@ $('btn-vitya').addEventListener('click', ()=>{
   if(game.cycle >= 60 && game.vityaFreeze <= 0){
     game.vityaFreeze = 5;
     game.cycle = 0;
-    addFloat(game, 'Витя помог! 🙏', game.player.x, game.player.y-44, '#ffd36e');
+    game.vityaRun = 1.3;
+    game.vityaMsg = 2.0;
     sfx.bonus();
   }
 });
