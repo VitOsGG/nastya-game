@@ -116,7 +116,7 @@
       <h1>Настя и новогодние монетки</h1>
       <p class="sub">Бегай, выбивай монетки из стоматологов-обманщиков и убегай от бабок-контролёрш с завода!</p>
       <button class="btn" id="menu-play">Играть ▶</button><br>
-      <button class="btn alt" id="menu-store">Гардероб 👗</button><br>
+      <button class="btn alt" id="menu-store">Покупки 🛍️</button><br>
       <button class="btn gold" id="menu-help">Как играть ❓</button>
       <p class="sub" style="margin-top:16px;">Монетки: <b id="menu-coins" style="color:#ffd36e;">0</b> 🪙</p>
     </div>
@@ -132,7 +132,7 @@
         <p>👵 <b>Бабки-контролёрши с завода</b> — гонятся за тобой. Касание отнимает жизнь (всего 3 ❤️).</p>
         <p>❄️ <b>Снежинки-бонусы:</b> <span style="color:#3ec6e8">скорость</span>, <span style="color:#5a7de8">щит</span>, <span style="color:#e86ad1">магнит</span>, <span style="color:#7fd4ff">заморозка</span>.</p>
         <p>🙏 <b>Помощь от Вити</b> — кнопка появится через минуту игры: нажми, и все бабки замрут на 5 секунд. Затем снова через минуту.</p>
-        <p>👗 <b>Магазин:</b> на заработанные монетки купи себе шубу, айфон, сумку, духи и косметику.</p>
+        <p>👗 <b>Магазин:</b> на заработанные монетки купи себе шубу, айфон, сумку, духи и зубной имплант.</p>
         <p>💰 Монетки сохраняются между забегами!</p>
       </div>
       <button class="btn alt" id="help-back">Назад</button>
@@ -143,7 +143,7 @@
   <div id="screen-store" class="screen hidden">
     <div class="card">
       <div class="shop-head">
-        <b>Гардероб 👗</b>
+        <b>Покупки 🛍️</b>
         <span>Монетки: <span id="store-total">0</span> 🪙</span>
       </div>
       <div class="shop-sec">Шуба</div>
@@ -154,8 +154,8 @@
       <div id="bags-list"></div>
       <div class="shop-sec">Духи</div>
       <div id="perfumes-list"></div>
-      <div class="shop-sec">Косметика</div>
-      <div id="cosmetics-list"></div>
+      <div class="shop-sec">Имплант</div>
+      <div id="implants-list"></div>
       <button class="btn alt" id="store-back" style="margin-top:10px;">Назад</button>
     </div>
   </div>
@@ -198,6 +198,15 @@ const PASSWORD = '6969';              // <-- пароль для входа, м�
 const SAVE_KEY = 'nastya_newyear_save_v1';
 const WORLD = { w: 2200, h: 1600 };
 
+// декорации фона: ёлочки и подарки
+const TREES = [], GIFTS = [];
+for(let i=0;i<26;i++){
+  TREES.push({ x: 40 + ((i*743)%(WORLD.w-80)), y: 40 + ((i*577)%(WORLD.h-80)), s: 28 + ((i*131)%36) });
+}
+for(let i=0;i<14;i++){
+  GIFTS.push({ x: 60 + ((i*911)%(WORLD.w-120)), y: 60 + ((i*613)%(WORLD.h-120)), s: 9 + ((i*97)%14) });
+}
+
 /* ====================== Данные магазина ====================== */
 const DEFAULT_COAT = { id:'classic', name:'Классическая шубка', main:'#e9d6b8', trim:'#f7ead6' };
 const COATS = [
@@ -212,13 +221,13 @@ const BAGS = [
 const PERFUMES = [
   { id:'chanel5', name:'Chanel №5', price:300, ic:'🧴' },
 ];
-const COSMETICS = [
-  { id:'dior', name:'Помада Dior', price:200, ic:'💄' },
+const IMPLANTS = [
+  { id:'implant', name:'Зубной имплант', price:250, ic:'🦷' },
 ];
 
 /* ====================== Сохранение ====================== */
 function defaultSave(){
-  return { coins:0, ownedCoats:['classic'], ownedPhones:[], ownedBags:[], ownedPerfumes:[], ownedCosmetics:[],
+  return { coins:0, ownedCoats:['classic'], ownedPhones:[], ownedBags:[], ownedPerfumes:[], ownedImplants:[],
            equippedCoat:'classic', best:0 };
 }
 let save = defaultSave();
@@ -458,6 +467,35 @@ function drawCoin(ctx,x,y,r,t){
   ctx.fillStyle = 'rgba(255,255,255,.75)';
   ctx.beginPath(); ctx.arc(-r*0.32,-r*0.32,r*0.18,0,Math.PI*2); ctx.fill();
   ctx.restore();
+}
+
+function drawTree(ctx,x,y,s){
+  ctx.fillStyle = '#7a5230';
+  ctx.fillRect(x - s*0.06, y - s*0.2, s*0.12, s*0.2);
+  ctx.fillStyle = '#2f7d4f';
+  for(let i=0;i<3;i++){
+    const w = s*(0.46 - i*0.12);
+    const base = y - s*0.18 - i*s*0.24;
+    ctx.beginPath();
+    ctx.moveTo(x - w, base);
+    ctx.lineTo(x, base - s*0.36);
+    ctx.lineTo(x + w, base);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.6)';
+  for(let i=0;i<3;i++){
+    const base = y - s*0.18 - i*s*0.24;
+    ctx.beginPath(); ctx.arc(x, base, s*0.05, 0, Math.PI*2); ctx.fill();
+  }
+}
+function drawGift(ctx,x,y,s){
+  ctx.fillStyle = '#d23b3b';
+  ctx.fillRect(x - s, y - s*1.6, s*2, s*1.6);
+  ctx.fillStyle = '#ffd36e';
+  ctx.fillRect(x - s, y - s*0.8, s*2, s*0.34);
+  ctx.fillRect(x - s*0.15, y - s*1.6, s*0.3, s*1.6);
+  ctx.beginPath(); ctx.arc(x, y - s*1.6, s*0.28, 0, Math.PI*2); ctx.fill();
 }
 
 const POWER_COLORS = { speed:'#3ec6e8', shield:'#5a7de8', magnet:'#e86ad1', freeze:'#7fd4ff' };
@@ -732,6 +770,9 @@ function renderGame(){
   // границы
   gctx.strokeStyle='rgba(120,150,180,.5)'; gctx.lineWidth=4;
   gctx.strokeRect(0,0,WORLD.w,WORLD.h);
+  // ёлочки и подарки (новогодний фон)
+  for(const t of TREES) drawTree(gctx, t.x, t.y, t.s);
+  for(const g of GIFTS) drawGift(gctx, g.x, g.y, g.s);
 
   // снег
   gctx.fillStyle='rgba(255,255,255,.85)';
@@ -809,7 +850,7 @@ function renderStore(){
   list($('phones-list'), PHONES, save.ownedPhones, 'buy-phone');
   list($('bags-list'), BAGS, save.ownedBags, 'buy-bag');
   list($('perfumes-list'), PERFUMES, save.ownedPerfumes, 'buy-perfume');
-  list($('cosmetics-list'), COSMETICS, save.ownedCosmetics, 'buy-cosmetics');
+  list($('implants-list'), IMPLANTS, save.ownedImplants, 'buy-imp');
 }
 
 function refreshCoinLabels(){
@@ -830,7 +871,7 @@ $('screen-store').addEventListener('click', e=>{
   else if(act==='buy-phone') doBuy(price, ()=>save.ownedPhones.push(id));
   else if(act==='buy-bag') doBuy(price, ()=>save.ownedBags.push(id));
   else if(act==='buy-perfume') doBuy(price, ()=>save.ownedPerfumes.push(id));
-  else if(act==='buy-cosmetics') doBuy(price, ()=>save.ownedCosmetics.push(id));
+  else if(act==='buy-imp') doBuy(price, ()=>save.ownedImplants.push(id));
   else if(act==='equip'){ save.equippedCoat = id; persist(); renderStore(); sfx.bonus(); }
 });
 
